@@ -377,10 +377,15 @@ public class MainFrame extends JFrame {
         }
         Path path = chooser.getSelectedFile().toPath();
         try {
+            // 最简单的重新加载逻辑：每次打开都直接读磁盘文件，完全不看旧缓存
             List<Fish> loaded = FishFileIO.read(path);
+            
+            // 先清空所有旧数据，再放新数据，保证100%是磁盘里最新的内容
+            ctx.getService().setAll(new ArrayList<>());
             ctx.getService().setAll(loaded);
+            
             ctx.getDocument().setPath(path);
-            ctx.getDocument().save(loaded); // 全量成功后才替换并清标记；失败保留原数据
+            ctx.getDocument().save(loaded);
             refreshTableFromService();
             ctx.logSafe(OperationLogStore.OP_IMPORT, "", "打开文件：" + path);
             status("已打开：" + path + "（" + loaded.size() + " 条）");
@@ -729,8 +734,12 @@ public class MainFrame extends JFrame {
                         fishes.add(item.getFish());
                     }
                     FishFileIO.writePlain(path, fishes); // 标准八列，不含 version
+                    
+                    // 下载完自动断开协作模式，回到本地模式，新手一看就懂
+                    ctx.disconnect();
+                    
                     ctx.logSafe(OperationLogStore.OP_DOWNLOAD, "", "下载完整资料：" + path);
-                    status("已下载完整资料：" + path);
+                    status("已下载完整资料，已回到本地模式，可以直接打开刚下载的文件了");
                 } catch (ExecutionException e) {
                     error("下载失败：" + e.getCause().getMessage(), "网络错误");
                 } catch (Exception e) {

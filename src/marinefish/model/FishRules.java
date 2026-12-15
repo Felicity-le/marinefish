@@ -12,10 +12,17 @@ public final class FishRules {
     private FishRules() {
     }
 
-    /** 编号：必填且非空串，禁止分隔符与换行 */
+    /** 编号：必填且非空串，只能是纯数字，禁止分隔符与换行 */
     public static void validateId(String id) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("编号不能为空");
+        }
+        // 最简单的纯数字校验：逐个字符检查，新手一看就懂
+        for (int i = 0; i < id.length(); i++) {
+            char c = id.charAt(i);
+            if (c < '0' || c > '9') {
+                throw new IllegalArgumentException("编号只能输入数字，不能有文字或符号");
+            }
         }
         validateNoDelimiter(id, "编号");
     }

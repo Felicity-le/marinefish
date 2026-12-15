@@ -10,26 +10,26 @@ public class ResponseParseSelfTest {
     public static void main(String[] args) {
         // LIST 多行（含 CRLF）
         String listRaw = "OK\r\n"
-                + "F0001|大黄鱼|Larimichthys crocea|石首鱼科|近岸|80.0|||1\r\n"
-                + "F0002|真鲷|Pagrus major|鲷科|礁区|100.0|||2\r\n";
+                + "10001|大黄鱼|Larimichthys crocea|石首鱼科|近岸|80.0|||1\r\n"
+                + "10002|真鲷|Pagrus major|鲷科|礁区|100.0|||2\r\n";
         FishResponse lr = FishResponse.parse(listRaw, FishResponse.CMD_LIST);
         check(lr.isOk() && lr.getList().size() == 2, "LIST 行数");
-        check(lr.getList().get(0).getFish().getId().equals("F0001"), "LIST 首条 id");
+        check(lr.getList().get(0).getFish().getId().equals("10001"), "LIST 首条 id");
         check(lr.getList().get(1).getVersion() == 2, "LIST 第二版本");
 
         // GET 八列 + version = 10 段
-        FishResponse gr = FishResponse.parse("OK|F0001|大黄鱼|Larimichthys crocea|石首鱼科|近岸|80.0|||3", FishResponse.CMD_GET);
+        FishResponse gr = FishResponse.parse("OK|10001|大黄鱼|Larimichthys crocea|石首鱼科|近岸|80.0|||3", FishResponse.CMD_GET);
         check(gr.isOk() && gr.getFish().getNameCn().equals("大黄鱼") && gr.getVersion() == 3, "GET 解析");
 
         // ADD / UPDATE
-        FishResponse ar = FishResponse.parse("OK|F0001|1", FishResponse.CMD_ADD);
+        FishResponse ar = FishResponse.parse("OK|10001|1", FishResponse.CMD_ADD);
         check(ar.isOk() && ar.getVersion() == 1, "ADD 解析");
-        FishResponse ur = FishResponse.parse("OK|F0001|4", FishResponse.CMD_UPDATE);
+        FishResponse ur = FishResponse.parse("OK|10001|4", FishResponse.CMD_UPDATE);
         check(ur.isOk() && ur.getVersion() == 4, "UPDATE 解析");
 
         // DELETE
-        FishResponse dr = FishResponse.parse("OK|F0001|DELETED", FishResponse.CMD_DELETE);
-        check(dr.isOk() && "F0001".equals(dr.getId()), "DELETE 解析");
+        FishResponse dr = FishResponse.parse("OK|10001|DELETED", FishResponse.CMD_DELETE);
+        check(dr.isOk() && "10001".equals(dr.getId()), "DELETE 解析");
 
         // CHAT
         FishResponse cr = FishResponse.parse("OK|组员B|你好", FishResponse.CMD_CHAT);

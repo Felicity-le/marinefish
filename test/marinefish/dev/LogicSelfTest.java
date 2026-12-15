@@ -40,21 +40,21 @@ public class LogicSelfTest {
     }
 
     private static void testFishSerialization() {
-        Fish f = new Fish("F0001", "大黄鱼", "Larimichthys crocea", "石首鱼科", "近岸", 80.0, "", "");
+        Fish f = new Fish("10001", "大黄鱼", "Larimichthys crocea", "石首鱼科", "近岸", 80.0, "", "");
         String line = f.toLine();
-        check(line.equals("F0001|大黄鱼|Larimichthys crocea|石首鱼科|近岸|80.0||"),
+        check(line.equals("10001|大黄鱼|Larimichthys crocea|石首鱼科|近岸|80.0||"),
                 "toLine 末尾空字段保留: " + line);
         Fish g = Fish.fromLine(line);
         check(f.equals(g), "fromLine 往返一致");
 
-        Fish unknown = new Fish("F0002", "未知鱼", "", "", "", null, "", "");
+        Fish unknown = new Fish("10002", "未知鱼", "", "", "", null, "", "");
         check(Fish.fromLine(unknown.toLine()).getMaxLengthCm() == null, "null 体长往返一致");
     }
 
     private static void testFishValidation() {
         boolean threw = false;
         try {
-            Fish.fromLine("F0001|仅七列|||||"); // 7 列
+            Fish.fromLine("10001|仅七列|||||"); // 7 列
         } catch (IllegalArgumentException e) {
             threw = true;
         }
@@ -70,7 +70,7 @@ public class LogicSelfTest {
 
         threw = false;
         try {
-            new Fish("F1", "含|竖线", "", "", "", null, "", "");
+            new Fish("1", "含|竖线", "", "", "", null, "", "");
         } catch (IllegalArgumentException e) {
             threw = true;
         }
@@ -78,15 +78,24 @@ public class LogicSelfTest {
 
         threw = false;
         try {
-            new Fish("F1", "负体长", "", "", "", -1.0, "", "");
+            new Fish("2", "负体长", "", "", "", -1.0, "", "");
         } catch (IllegalArgumentException e) {
             threw = true;
         }
         check(threw, "负体长抛异常");
+
+        // 新增测试：非纯数字编号抛异常
+        threw = false;
+        try {
+            new Fish("A123", "含字母", "", "", "", null, "", "");
+        } catch (IllegalArgumentException e) {
+            threw = true;
+        }
+        check(threw, "含字母编号抛异常");
     }
 
     private static void testWireFrame() throws Exception {
-        String body = "ADD|req-1|F0001|大黄鱼|||||||";
+        String body = "ADD|req-1|10001|大黄鱼|||||||";
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         Wire.write(bos, body);
         byte[] frame = bos.toByteArray();
@@ -105,15 +114,15 @@ public class LogicSelfTest {
         Path dir = Files.createTempDirectory("fishtest");
         Path file = dir.resolve("data.txt");
         FishService svc = new FishService();
-        svc.add(sample("F0001"));
-        svc.add(sample("F0002"));
+        svc.add(sample("10001"));
+        svc.add(sample("10002"));
         FishFileIO.write(file, svc.getAll());
         List<Fish> loaded = FishFileIO.read(file);
         check(loaded.size() == 2, "文件读取条数");
-        check(loaded.get(0).getId().equals("F0001"), "文件读取首条 id");
+        check(loaded.get(0).getId().equals("10001"), "文件读取首条 id");
 
         // 验收：错误文件不破坏原数据 —— 读取抛异常，原文件仍可正常读回
-        Files.writeString(file, FishFileIO.HEADER + "\nF0003|仅七列|||||\n", StandardCharsets.UTF_8);
+        Files.writeString(file, FishFileIO.HEADER + "\n10003|仅七列|||||\n", StandardCharsets.UTF_8);
         boolean threw = false;
         try {
             FishFileIO.read(file);
@@ -130,7 +139,7 @@ public class LogicSelfTest {
         Path dir = Files.createTempDirectory("fishbad");
         Path file = dir.resolve("data.txt");
         // 7 列（少一个字段）：id|nameCn|latin|family|habitat|maxLengthCm|note
-        Files.writeString(file, FishFileIO.HEADER + "\nF0001|大黄鱼||石首鱼科|近岸|80.0|\n", StandardCharsets.UTF_8);
+        Files.writeString(file, FishFileIO.HEADER + "\n10001|大黄鱼||石首鱼科|近岸|80.0|\n", StandardCharsets.UTF_8);
         String before = Files.readString(file, StandardCharsets.UTF_8);
         boolean threw = false;
         try {
@@ -145,9 +154,9 @@ public class LogicSelfTest {
 
     private static void testServiceQuerySortCount() {
         FishService svc = new FishService();
-        svc.add(new Fish("F0001", "大黄鱼", "Larimichthys crocea", "石首鱼科", "近岸", 80.0, "近岸经济鱼", "来源A"));
-        svc.add(new Fish("F0002", "真鲷", "Pagrus major", "鲷科", "礁区", 100.0, "", "来源A"));
-        svc.add(new Fish("F0003", "未知鱼", "", "石首鱼科", "近岸", null, "", "来源B"));
+        svc.add(new Fish("10001", "大黄鱼", "Larimichthys crocea", "石首鱼科", "近岸", 80.0, "近岸经济鱼", "来源A"));
+        svc.add(new Fish("10002", "真鲷", "Pagrus major", "鲷科", "礁区", 100.0, "", "来源A"));
+        svc.add(new Fish("10003", "未知鱼", "", "石首鱼科", "近岸", null, "", "来源B"));
 
         check(svc.query("大黄", "", "").size() == 1, "关键词查询中文名");
         check(svc.query("", "石首鱼科", "").size() == 2, "按科筛选");
@@ -160,7 +169,7 @@ public class LogicSelfTest {
         check(svc.countByFamily().get("石首鱼科") == 2, "按科统计");
         check(svc.countByHabitat().get("近岸") == 2, "按生境统计");
 
-        check(!svc.add(sample("F0001")), "重复编号新增被拒");
-        check(svc.delete("F0002") && !svc.containsId("F0002"), "删除生效");
+        check(!svc.add(sample("10001")), "重复编号新增被拒");
+        check(svc.delete("10002") && !svc.containsId("10002"), "删除生效");
     }
 }
