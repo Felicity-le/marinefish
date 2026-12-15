@@ -1,0 +1,7 @@
+id|nameCn|latin|family|habitat|maxLengthCm|note|source
+F0001|大黄鱼|Larimichthys crocea|石首鱼科|近岸|80.0|近岸经济鱼类，体侧金黄色|课堂参考资料
+F0002|真鲷|Pagrus major|鲷科|礁区|100.0|体色鲜红，口感细嫩|课堂参考资料
+F0003|带鱼|Trichiurus lepturus|带鱼科|外海|120.0|体形细长如带|课堂参考资料
+F0004|小黄鱼|Larimichthys polyactis|石首鱼科|近岸|40.0|与大黄鱼同科|课堂参考资料
+F0005|鲈鱼|Lateolabrax japonicus|鲈科|河口|60.0|广盐性，常见于河口|课堂参考资料
+F0006|石斑鱼|Epinephelus|鮨科|礁区||体长因种而异，未知|课堂参考资料

@@ -1,0 +1,23 @@
+# 编译产物
+build/
+out/
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+
+# 运行时数据（client-data、server-data 在 README 里说明为运行时产生）
+client-data/
+server-data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
